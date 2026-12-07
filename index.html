@@ -61,6 +61,15 @@ h3{font-size:16px;margin:0 0 8px}
 .recs b{display:block;margin-bottom:4px;line-height:1.3}
 .recs span{color:var(--mute);font-size:15px}
 .desk{border:1px solid var(--line);height:min(88vh,900px);width:100%;display:block;background:var(--bg)}
+.deskbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.deskbar span{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.deskwrap:fullscreen{background:var(--bg);padding:8px;display:flex;flex-direction:column}
+.deskwrap:fullscreen .desk,.deskwrap.max .desk{flex:1;height:auto;min-height:0}
+.deskwrap.max{position:fixed;inset:0;z-index:50;background:var(--bg);padding:8px;display:flex;flex-direction:column}
+body.lock{overflow:hidden}
 .how{columns:2 22em;column-gap:40px}
 .how p{margin:0 0 12px;break-inside:avoid}
 footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
@@ -106,8 +115,11 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Every finding, on its page</h2>
-  <p class="sub">The results desk: pick a run on the left, then any citation chip to see the real tender page with the quoted words highlighted. It also has the planted copies, each agent's answers, and the offer test. <a href="results.html" target="_blank" rel="noopener">Open it on its own page</a>.</p>
-  <iframe class="desk" src="results.html" title="Results desk: every citation on its PDF page" loading="lazy"></iframe>
+  <p class="sub">The results desk: pick a run on the left, then any citation chip to see the real tender page with the quoted words highlighted. It also has the planted copies, each agent's answers, and the offer test. Use full screen for the most room.</p>
+  <div class="deskwrap" id="deskwrap">
+    <div class="deskbar"><span id="deskhint">Pick a run, then a citation chip.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="results.html" target="_blank" rel="noopener">Open in a new tab</a><button class="btn" id="fs" type="button">Full screen</button></span></div>
+    <iframe class="desk" src="results.html" title="Results desk: every citation on its PDF page" loading="lazy" allowfullscreen></iframe>
+  </div>
 </div></section>
 
 <section class="band" style="background:var(--plane)"><div class="wrap">
@@ -198,6 +210,23 @@ function jump(s){
   setTimeout(check, 1200);
 }
 btns.forEach(b => b.addEventListener('click', () => jump(+b.dataset.s)));
+
+// Results desk: true full screen where the browser allows it, else a window-filling view.
+const wrap = $('deskwrap'), fs = $('fs'), hint = $('deskhint'), hintText = hint.textContent;
+const isBig = () => document.fullscreenElement === wrap || wrap.classList.contains('max');
+const label = () => { const big = isBig(); fs.textContent = big ? 'Exit full screen' : 'Full screen'; hint.textContent = big ? 'Press Exit full screen, or Esc, to return to the report.' : hintText; };
+const setMax = on => { wrap.classList.toggle('max', on); document.body.classList.toggle('lock', on); label(); };
+fs.addEventListener('click', () => {
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  if (wrap.classList.contains('max')) { setMax(false); return; }
+  if (wrap.requestFullscreen && document.fullscreenEnabled) {
+    wrap.requestFullscreen().catch(() => setMax(true));
+    setTimeout(() => { if (!document.fullscreenElement && !wrap.classList.contains('max')) setMax(true); }, 700);
+  }
+  else setMax(true);
+});
+document.addEventListener('fullscreenchange', label);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('max')) setMax(false); });
 const mark = () => { const t = vid.currentTime; let k = 0; CHAPTERS.forEach(([s], i) => { if (t >= s - 0.2) k = i; }); btns.forEach((b, i) => b.classList.toggle('on', i === k && t > 0)); };
 vid.addEventListener('timeupdate', mark);
 }
