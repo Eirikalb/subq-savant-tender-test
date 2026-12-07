@@ -1,0 +1,449 @@
+WEBVTT
+
+1
+00:00:00.570 --> 00:00:05.116
+I tested SubQ Savant, a new long-context model from Subquadratic,
+
+2
+00:00:05.126 --> 00:00:07.020
+on real Norwegian construction tenders.
+
+3
+00:00:07.030 --> 00:00:08.290
+Here's the short version.
+
+4
+00:00:08.300 --> 00:00:10.927
+We planted twelve contradictions in a tender package,
+
+5
+00:00:10.937 --> 00:00:12.750
+and asked it to find the conflicts.
+
+6
+00:00:12.760 --> 00:00:16.550
+In a package of about two hundred thousand tokens, it found all twelve.
+
+7
+00:00:16.560 --> 00:00:19.230
+In one of one and a half million, it found six.
+
+8
+00:00:19.240 --> 00:00:22.264
+Claude Sonnet, reading the files step by step as an agent,
+
+9
+00:00:22.274 --> 00:00:25.740
+matched it on the small package, at over a hundred times the cost.
+
+10
+00:00:25.750 --> 00:00:28.460
+Every Savant run in the test cost about a dollar.
+
+11
+00:00:28.470 --> 00:00:32.155
+So: very good and very cheap up to a few hundred thousand tokens,
+
+12
+00:00:32.165 --> 00:00:33.600
+weaker past a million.
+
+13
+00:00:33.610 --> 00:00:35.240
+I recommend we keep testing it.
+
+14
+00:00:35.250 --> 00:00:36.150
+Here's how I got there.
+
+15
+00:00:37.420 --> 00:00:38.550
+First, the job.
+
+16
+00:00:38.560 --> 00:00:42.095
+When a Norwegian public buyer puts a road or a tunnel out to tender,
+
+17
+00:00:42.105 --> 00:00:45.262
+it publishes a package: competition rules, the contract,
+
+18
+00:00:45.272 --> 00:00:47.740
+technical descriptions, price forms and drawings.
+
+19
+00:00:47.750 --> 00:00:49.950
+Often a hundred documents or more.
+
+20
+00:00:49.960 --> 00:00:52.744
+The contractor has to read all of it to price the job,
+
+21
+00:00:52.754 --> 00:00:54.310
+and the buyer to check the offers.
+
+22
+00:00:54.320 --> 00:00:57.240
+And the hard part is the links between documents.
+
+23
+00:00:57.250 --> 00:01:00.665
+In one tunnel package, the orientation chapter says the work must be finished
+
+24
+00:01:00.675 --> 00:01:01.940
+by the first of November.
+
+25
+00:01:01.950 --> 00:01:03.900
+The safety plan says the first of October.
+
+26
+00:01:05.203 --> 00:01:07.944
+There are two ways to have a model read a package like this.
+
+27
+00:01:08.223 --> 00:01:09.853
+The usual way is an agent.
+
+28
+00:01:10.143 --> 00:01:13.706
+It opens a file, reads a chunk, writes a note, and moves on.
+
+29
+00:01:14.003 --> 00:01:17.671
+But the model keeps no memory between calls, so every turn sends the whole
+
+30
+00:01:17.681 --> 00:01:21.089
+conversation again: every chunk so far, and every note.
+
+31
+00:01:21.403 --> 00:01:24.431
+So the tokens you pay for form a triangle, and the bill grows with the
+
+32
+00:01:24.441 --> 00:01:26.015
+square of the number of turns.
+
+33
+00:01:26.343 --> 00:01:29.177
+So the agent pays for the same pages again and again.
+
+34
+00:01:29.633 --> 00:01:33.044
+The other way is one shot: put the whole package in front of the model
+
+35
+00:01:33.054 --> 00:01:35.089
+once, and ask each question against it.
+
+36
+00:01:35.283 --> 00:01:37.703
+That only works if the package fits in the model's window.
+
+37
+00:01:39.003 --> 00:01:42.183
+Most large models today take about one million tokens,
+
+38
+00:01:42.193 --> 00:01:44.803
+and our biggest package is one and a half million.
+
+39
+00:01:44.813 --> 00:01:49.006
+SubQ Savant, from Subquadratic, takes four million, so the whole package
+
+40
+00:01:49.016 --> 00:01:50.213
+fits in a single call.
+
+41
+00:01:50.223 --> 00:01:54.506
+It costs ten cents per million tokens in, one cent when the input is cached,
+
+42
+00:01:54.516 --> 00:01:56.343
+and fifty cents per million out.
+
+43
+00:01:56.353 --> 00:02:00.000
+So the question for this test: does one shot over the whole package find
+
+44
+00:02:00.010 --> 00:02:01.993
+what matters, and can we trust it?
+
+45
+00:02:03.420 --> 00:02:07.901
+The test bed is five public tenders from Statens vegvesen and Lom municipality,
+
+46
+00:02:07.911 --> 00:02:09.800
+all downloaded without a login.
+
+47
+00:02:09.810 --> 00:02:13.990
+The biggest, the E six at Megården, is about one and a half million tokens.
+
+48
+00:02:14.000 --> 00:02:17.679
+The smallest, a tunnel upgrade at Fodnes, is about two hundred thousand.
+
+49
+00:02:17.760 --> 00:02:20.840
+For three of them, the complaints board, KOFA, has published rulings,
+
+50
+00:02:20.850 --> 00:02:22.950
+which gives us real answers to check against.
+
+51
+00:02:24.287 --> 00:02:28.167
+The pipeline has three stages, and only the middle one uses a model.
+
+52
+00:02:28.177 --> 00:02:31.906
+First, plain code turns every file into text, page by page,
+
+53
+00:02:31.916 --> 00:02:35.322
+with an anchor on every page, like document eight, page twenty-one.
+
+54
+00:02:35.397 --> 00:02:39.568
+Then each question goes to Savant: the instructions, the whole package,
+
+55
+00:02:39.578 --> 00:02:40.547
+and one question.
+
+56
+00:02:40.557 --> 00:02:43.567
+With the package in a message of its own, the cache serves it to every
+
+57
+00:02:43.577 --> 00:02:45.747
+later question at a tenth of the price.
+
+58
+00:02:45.757 --> 00:02:49.027
+Every finding must quote the page it came from, word for word.
+
+59
+00:02:49.037 --> 00:02:52.177
+And finally, plain code checks every quote against that page.
+
+60
+00:02:53.570 --> 00:02:56.422
+Checking quotes tells you that what the model found is real,
+
+61
+00:02:56.432 --> 00:02:57.550
+but not what it missed.
+
+62
+00:02:57.560 --> 00:03:00.592
+A clean report looks the same whether it found everything,
+
+63
+00:03:00.602 --> 00:03:01.490
+or only half.
+
+64
+00:03:01.500 --> 00:03:03.850
+So we plant contradictions that we know about.
+
+65
+00:03:03.860 --> 00:03:07.470
+Take a value that appears in two documents, and change it in one of them.
+
+66
+00:03:07.480 --> 00:03:10.780
+Or copy a real clause into another document, with a new number.
+
+67
+00:03:10.790 --> 00:03:12.110
+Twelve per package.
+
+68
+00:03:12.120 --> 00:03:16.250
+Then we ask the same open question: find the conflicts between documents.
+
+69
+00:03:16.260 --> 00:03:19.710
+And we count how many of the twelve come back, cited on the right page.
+
+70
+00:03:20.851 --> 00:03:24.230
+On the small package, Savant found all twelve plants,
+
+71
+00:03:24.240 --> 00:03:27.010
+and real conflicts too, like those two completion dates.
+
+72
+00:03:27.020 --> 00:03:29.417
+Ninety-four percent of its quotes were on the page it cited,
+
+73
+00:03:29.427 --> 00:03:32.119
+and only two percent weren't in the document at all.
+
+74
+00:03:32.380 --> 00:03:34.655
+On the big package, it found six of twelve.
+
+75
+00:03:34.870 --> 00:03:38.121
+That one pass took twenty-one minutes, so this is batch work,
+
+76
+00:03:38.131 --> 00:03:38.920
+not chat.
+
+77
+00:03:38.930 --> 00:03:42.738
+And it began citing the documents' own page numbers instead of our anchors,
+
+78
+00:03:42.748 --> 00:03:44.484
+so the checker had to repair them.
+
+79
+00:03:44.740 --> 00:03:47.341
+So needle-finding is strong at two hundred thousand tokens,
+
+80
+00:03:47.351 --> 00:03:49.660
+and drops well before the four-million limit.
+
+81
+00:03:50.937 --> 00:03:54.869
+To compare, we gave the same task to two Claude models working as agents:
+
+82
+00:03:55.197 --> 00:03:58.513
+Sonnet, the mid-size one, and Haiku, the small fast one.
+
+83
+00:03:58.777 --> 00:04:01.611
+Same documents, same question, same scoring.
+
+84
+00:04:02.067 --> 00:04:06.133
+On the small package, Sonnet also found all twelve, and Haiku found seven.
+
+85
+00:04:06.307 --> 00:04:09.441
+But to read a two-hundred-thousand-token package, Sonnet's agent sent
+
+86
+00:04:09.451 --> 00:04:10.881
+sixteen million tokens.
+
+87
+00:04:11.227 --> 00:04:14.269
+That's the triangle from earlier: about four dollars at list price,
+
+88
+00:04:14.279 --> 00:04:16.423
+against three cents for Savant.
+
+89
+00:04:16.457 --> 00:04:20.315
+On the big package, Sonnet found six, like Savant, and Haiku found none.
+
+90
+00:04:20.747 --> 00:04:24.187
+All six of Sonnet's came from a script it wrote to hunt for copied sentences,
+
+91
+00:04:24.197 --> 00:04:25.827
+which is how half our plants were made.
+
+92
+00:04:27.253 --> 00:04:30.949
+The second job is the buyer's: checking an offer against the package.
+
+93
+00:04:31.173 --> 00:04:34.778
+Here we have a real answer: the complaints board ruled that the winning
+
+94
+00:04:34.788 --> 00:04:38.017
+bid for the Megården road should have been rejected, because its site
+
+95
+00:04:38.027 --> 00:04:39.942
+manager lacked the required experience.
+
+96
+00:04:40.233 --> 00:04:42.836
+So we built a test offer with that same site manager,
+
+97
+00:04:42.846 --> 00:04:45.628
+and planted a cap on the penalty for finishing late.
+
+98
+00:04:45.973 --> 00:04:48.595
+Asked one broad question, Savant caught the penalty cap,
+
+99
+00:04:48.605 --> 00:04:50.141
+but never checked the site manager.
+
+100
+00:04:50.433 --> 00:04:53.242
+Asked only about key personnel, it gave the board's own reasons.
+
+101
+00:04:53.593 --> 00:04:57.493
+So: narrow questions, ask the important ones twice, and a person decides.
+
+102
+00:04:58.820 --> 00:05:01.220
+So my recommendation is to keep going.
+
+103
+00:05:01.230 --> 00:05:04.953
+Use Savant as it is on packages up to a few hundred thousand tokens,
+
+104
+00:05:04.963 --> 00:05:07.670
+and split bigger ones by document family.
+
+105
+00:05:07.680 --> 00:05:12.476
+Ask narrow questions, run the important ones twice, and check every quote
+
+106
+00:05:12.486 --> 00:05:12.940
+in code.
+
+107
+00:05:12.950 --> 00:05:17.068
+Before real offers go in, settle the data terms: it's a public preview,
+
+108
+00:05:17.078 --> 00:05:18.970
+and it runs in the United States.
+
+109
+00:05:18.980 --> 00:05:23.117
+Next, run all five packages through the same test, side by side with a
+
+110
+00:05:23.127 --> 00:05:25.470
+frontier model that also reads in one shot.
+
+111
+00:05:25.480 --> 00:05:28.887
+Every result, with each citation on its real page, is on the page that
+
+112
+00:05:28.897 --> 00:05:30.000
+goes with this video.

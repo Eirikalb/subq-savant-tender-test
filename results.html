@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tender eval results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reviewer's tool, dense and exact
+   IDEA a tender reviewer's markup desk: the review log on the left, the real tender page on the right under a highlighter
+   PICTURE the actual PDF page, rendered, with yellow highlighter over the words the model quoted
+   COLOUR white paper, black ink, concrete grey planes, safety yellow for highlights, red pen for conflicts and misses, green for grounded
+   TYPE Hanken Grotesk for the desk, Source Serif 4 for words quoted from the documents
+   LAYOUT laptop: title and four figures, then runs | findings | sticky page; 720px: runs as a row, findings | page; phone: runs, findings, page opens as a sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141518,#ecebe7);--mute:light-dark(#5d5f63,#a3a4a6);--plane:light-dark(#ecebe7,#1d1f21);--line:light-dark(#d8d8d4,#33363a);--hl:light-dark(rgba(255,226,0,.45),rgba(255,226,0,.38));--hl2:#ffe600;--red:light-dark(#c8231b,#ff6b5e);--green:light-dark(#1d7f46,#5ccb8a);--amber:light-dark(#a35a00,#f0a646)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{padding:18px max(2.5vw,16px) 14px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.lede{margin:0;max-width:78ch;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:14px}
+.fig{background:var(--plane);padding:10px 12px}
+.fig b{display:block;font-size:26px;line-height:1.1;font-weight:700;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mute)}
+.app{display:grid;grid-template-columns:210px minmax(0,1.1fr) minmax(0,1fr);height:calc(100% - var(--hh,190px))}
+nav{border-right:1px solid var(--line);padding:12px 10px;overflow:auto}
+nav h3{font-size:13px;font-weight:600;margin:12px 6px 4px;color:var(--mute)}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:8px 8px;color:inherit;text-decoration:none;border-left:3px solid transparent}
+nav a:hover{background:var(--plane)}
+nav a.on{background:var(--plane);border-left-color:var(--ink);font-weight:600}
+nav a small{color:var(--mute);white-space:nowrap}
+main{overflow:auto;padding:14px 18px 40px}
+.blurb{color:var(--mute);margin:0 0 12px;max-width:70ch}
+.meta{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item h4{margin:0 0 4px;font-size:16px;line-height:1.3}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;margin-right:6px;background:var(--plane);white-space:nowrap}
+.b-high,.b-not_met,.b-missed,.b-reject,.b-material,.b-not_checked,.b-false_alarm{background:var(--red);color:#fff}
+.b-medium,.b-unclear,.b-miscited{background:var(--amber);color:#fff}
+.b-met,.b-found,.b-all_met{background:var(--green);color:#fff}
+.side{display:grid;grid-template-columns:1.3em minmax(0,1fr);gap:4px;margin:6px 0}
+.side i{font-style:normal;font-weight:700;color:var(--red)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);padding:3px 8px;font-size:13px;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:6px}
+.chip:hover,.chip.on{border-color:var(--ink)}
+.chip.on{background:var(--hl)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.g-exact,.g-close{background:var(--green)}.g-moved{background:var(--amber)}.g-wrong,.g-nopage{background:var(--red)}
+.recall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px}
+.recall .d{width:22px;height:22px;border-radius:50%;border:2px solid var(--green)}
+.recall .d.f{background:var(--green)}.recall .d.m{border-color:var(--red)}.recall .d.c{background:var(--amber);border-color:var(--amber)}
+.recall b{font-size:22px;margin-left:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+.search{width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--bg);font-size:16px;margin-bottom:8px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+.viewer{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;background:var(--plane)}
+.vhead{padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.vhead h2{font-size:17px;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.vhead p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.vhead .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:13px}
+.vhead a{color:inherit}
+.close{display:none}
+.vbody{overflow:auto;padding:14px;flex:1}
+.page{position:relative;background:#fff;box-shadow:0 1px 0 var(--line);margin:0 auto;max-width:900px}
+.page img{display:block;width:100%;height:auto}
+.box{position:absolute;background:var(--hl);mix-blend-mode:multiply;outline:2px solid var(--hl2);outline-offset:1px}
+.quote{font:16px/1.55 "Source Serif 4",Georgia,serif;white-space:pre-wrap;background:var(--bg);padding:12px 14px;margin-top:12px;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+.quote mark{background:var(--hl);color:inherit;padding:0 1px}
+.verdict{font-weight:600}
+.empty{color:var(--mute);padding:40px 10px;text-align:center}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}nav{grid-column:1/-1;display:flex;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px;overflow-x:auto}nav h3{display:none}nav a{flex:none;border-left:0;border-bottom:3px solid transparent}nav a.on{border-bottom-color:var(--ink)}}
+@media(max-width:640px){.app{display:block;height:auto}main{overflow:visible}.viewer{position:fixed;inset:0;z-index:5;transform:translateY(100%);transition:transform .2s}.viewer.open{transform:none}.close{display:inline-flex;float:right;min-height:40px;border:1px solid var(--line);background:var(--bg);padding:0 12px;cursor:pointer}.fig b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.viewer{transition:none}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <h1>Tender eval results</h1>
+  <p class="lede" id="lede">Loading the runs…</p>
+  <div class="figs" id="figs"></div>
+</header>
+<div class="app">
+  <nav id="nav" aria-label="Runs"></nav>
+  <main id="main"><p class="empty">Loading data…</p></main>
+  <section class="viewer" id="viewer" aria-label="Page viewer">
+    <div class="vhead"><button class="close" id="close">Close</button><h2 id="vtitle">Pick a citation</h2><p id="vsub">Every chip in the list is a quote the model gave. Pick one to see the real page with the quote highlighted.</p><div class="links" id="vlinks"></div></div>
+    <div class="vbody" id="vbody"></div>
+  </section>
+</div>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const GRADE = {exact:'quote found on the cited page', close:'quote found on the cited page (near-exact)', moved:'real text, but under the wrong page', wrong:'quote not found in the document', nopage:'anchor does not exist'};
+let D = null, cur = null, sel = null;
+
+const setH = () => document.documentElement.style.setProperty('--hh', $('hdr').offsetHeight + 'px');
+const hro = new ResizeObserver(setH); hro.observe($('hdr'));
+
+function chip(id, label){
+  const c = D.cites[id];
+  const pg = c.doc === 'OFFER' ? `offer §${c.page}` : `${c.doc} p${c.page}`;
+  return `<button class="chip${sel===id?' on':''}" data-c="${id}" title="${esc(GRADE[c.grade])}"><span class="dot g-${esc(c.grade)}"></span>${esc(label || pg)}</button>`;
+}
+const chips = (ids, label) => ids && ids.length ? `<div class="chips">${ids.map(i => chip(i, label)).join('')}</div>` : '';
+const badge = (t, k) => t ? `<span class="badge b-${esc(String(k||t).replace(/\s+/g,'_'))}">${esc(t)}</span>` : '';
+const usage = u => u ? `<p class="meta">${esc(u.in.toLocaleString('en'))} tokens read${u.cached?` (${esc(u.cached.toLocaleString('en'))} from cache)`:''} · ${esc(u.out.toLocaleString('en'))} written, ${esc((u.reasoning||0).toLocaleString('en'))} of them reasoning · ${esc(Math.round(u.seconds))} s · $${esc(u.cost.toFixed(3))}</p>` : '';
+const gradeLine = g => { if(!g) return ''; const n = Object.values(g).reduce((a,b)=>a+b,0); const ok=(g.exact||0)+(g.close||0); return `<p class="meta">${n} citations: ${ok} on the cited page, ${g.moved||0} real text under a wrong page, ${(g.wrong||0)+(g.nopage||0)} not found</p>`; };
+
+function conflictItem(it, n){
+  return `<div class="item" id="item-${n}"><h4>${badge(it.badge)}${esc(it.title)}</h4>${it.sides.map((s,k)=>`<div class="side"><i>${'AB'[k]}</i><div>${esc(s.says)}${chips(s.cites)}</div></div>`).join('')}<p class="note">${esc(it.note)}</p></div>`;
+}
+
+const RENDER = {
+  conflicts: v => `${gradeLine(v.grades)}${v.items.map(conflictItem).join('')}`,
+  planted: v => {
+    const dots = v.plants.map(p => `<span class="d ${p.status==='found'?'f':p.status==='miscited'?'c':'m'}" title="${esc(p.status)}"></span>`).join('');
+    const rows = v.plants.map(p => `<tr><td>${badge(p.status)}</td><td>${esc(p.type)}<br><small>${esc(p.kind)}</small></td><td><span class="quoteinline">${esc(p.type==='twin' ? p.original+' → '+p.planted : p.planted)}</span>${chips([p.at],'planted here')}${chips([p.source],'contradicts')}</td><td>${p.found_in.map(n=>`<a href="#item-${n}" data-jump="${n}">#${n+1}</a>`).join(' ') || '—'}</td></tr>`).join('');
+    return `<div class="recall">${dots}<b>${v.recall.found} of ${v.recall.total}</b></div><div class="scroll"><table><thead><tr><th>Result</th><th>Plant</th><th>What was planted</th><th>Found in</th></tr></thead><tbody>${rows}</tbody></table></div><h3>What the conflicts pass reported (${v.items.length})</h3>${gradeLine(v.grades)}${v.items.map(conflictItem).join('')}`;
+  },
+  list: v => `${gradeLine(v.grades)}${v.items.length > 12 ? `<input class="search" id="q" type="search" placeholder="Filter ${v.items.length} rows" aria-label="Filter">` : ''}<div id="rows">${v.items.map((it,n) => `<div class="item" data-t="${esc((it.title+' '+it.text+' '+it.badge).toLowerCase())}"><h4>${badge(it.badge)}${esc(it.title)}</h4><div>${esc(it.text)}</div>${chips(it.cites)}</div>`).join('')}</div>`,
+  offer: v => {
+    const head = `<tr><th>Defect in the offer</th><th>Expected</th>${v.runs.map(r=>`<th>${esc(r.label)}</th>`).join('')}</tr>`;
+    const cell = (r, i) => i===0 ? badge(r.site_manager) : i===1 ? badge(r.penalty_cap, r.penalty_cap.startsWith('caught')?'met':r.penalty_cap==='not asked'?'':'missed') : badge(r.controls, r.controls.startsWith('all met') ? 'all_met' : r.controls);
+    const key = v.key.map((k,i)=>`<tr><td>${esc(k.defect)}</td><td>${esc(k.expected)}</td>${v.runs.map(r=>`<td>${cell(r,i)}</td>`).join('')}</tr>`).join('');
+    const runs = v.runs.map((r,n) => `<details ${n===2?'open':''}><summary>${esc(r.label)}${r.decision?' · decision: '+esc(r.decision):''}</summary>${usage(r.usage)}${r.why?`<p>${esc(r.why)}</p>${chips(r.why_cites)}`:''}${(r.rows||[]).map(x=>`<div class="item"><h4>${badge(x.status)}${esc(x.title)}</h4><div>${esc(x.text)}</div>${(x.refs||[]).length?`<ul>${x.refs.map(f=>`<li>${badge(f.counts?'counts':'does not count', f.counts?'met':'not_met')}${esc(f.project)}: ${esc(f.why)}</li>`).join('')}</ul>`:''}${chips(x.cites)}</div>`).join('')}${(r.reservations||[]).map(x=>`<div class="item"><h4>${badge(x.status, x.status==='material'?'material':'')}Reservation: ${esc(x.title)}</h4><div>${esc(x.text)}</div>${chips(x.cites)}</div>`).join('')}${(r.missing||[]).length?`<p class="note">Missing documents flagged: ${r.missing.length}</p>`:''}</details>`).join('');
+    return `<div class="scroll"><table>${head}${key}</table></div><p class="note">The offer text itself is a citation source too: chips marked "offer §" show it.</p>${runs}`;
+  }
+};
+
+function show(id){
+  cur = D.views.find(v => v.id === id) || D.views[0];
+  $('nav').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.v === cur.id));
+  const p = D.packages[cur.pkg];
+  $('main').innerHTML = `<h2 style="margin:0 0 2px;font-size:22px">${esc(cur.title)}</h2><p class="meta" style="margin:0 0 8px">${esc(p.title)}: ${esc(p.what)}</p><p class="blurb">${esc(cur.blurb)}</p>${usage(cur.usage)}${RENDER[cur.kind](cur)}`;
+  const q = $('q'); if (q) q.addEventListener('input', () => { const t = q.value.toLowerCase(); $('rows').querySelectorAll('.item').forEach(e => e.style.display = e.dataset.t.includes(t) ? '' : 'none'); });
+  $('main').scrollTop = 0;
+  const first = $('main').querySelector('.chip');
+  if (first && innerWidth > 640) open(+first.dataset.c);
+}
+
+function open(id, scroll){
+  sel = id; const c = D.cites[id];
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', +b.dataset.c === id));
+  $('vtitle').textContent = c.docname + (c.doc === 'OFFER' ? `, section ${c.page}` : `, page ${c.page}`);
+  const moved = c.grade === 'moved' ? ` The model cited page "${c.cited}".` : '';
+  $('vsub').innerHTML = `<span class="verdict" style="color:var(--${c.grade==='exact'||c.grade==='close'?'green':c.grade==='moved'?'amber':'red'})">${esc(GRADE[c.grade])}</span>.${esc(moved)}${c.note?' '+esc(c.note)+'.':''}`;
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  $('vlinks').innerHTML = [c.local && isLocal ? `<a href="${esc(c.local)}" target="_blank" rel="noopener">Open the PDF at this page</a>` : '', c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Source file on EU-Supply</a>` : ''].join('');
+  const ex = c.excerpt || {};
+  const quote = `<div class="quote">${esc(ex.before)}<mark>${esc(ex.mark)}</mark>${esc(ex.after)}</div>`;
+  $('vbody').innerHTML = (c.img ? `<div class="page"><img id="pimg" src="${esc(c.img)}" alt="${esc(c.docname)} page ${esc(c.page)}">${c.boxes.map(b=>`<span class="box" style="left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%"></span>`).join('')}</div>` : `<p class="note">${c.doc==='OFFER'?'From the synthetic offer:':'No page image (spreadsheet or Word file); the text the model read:'}</p>`) + quote;
+  const img = $('pimg');
+  const toBox = () => { const b = $('vbody').querySelector('.box'); if (b) $('vbody').scrollTop = Math.max(0, b.offsetTop - 90); };
+  if (img) img.complete ? toBox() : img.addEventListener('load', toBox);
+  $('viewer').classList.add('open');
+}
+
+function boot(){
+  const t = D.totals, g = t.grades, n = Object.values(g).reduce((a,b)=>a+b,0);
+  const fp = D.views.find(v => v.id==='fodnes-planted').recall, mp = D.views.find(v => v.id==='megarden-planted').recall;
+  $('lede').textContent = `SubQ Savant read real Statens vegvesen tenders whole. It found ${fp.found} of ${fp.total} planted conflicts in a 200K-token package but ${mp.found} of ${mp.total} at 1.5M tokens, and it only gave the complaints board's reasons for rejecting an offer when asked narrowly. Every citation below is checked against the page.`;
+  $('figs').innerHTML = [
+    [`$${t.cost.toFixed(2)}`, `all ${t.calls} runs, ${(t.in/1e6).toFixed(1)}M tokens read`],
+    [`${fp.found} / ${fp.total}`, 'planted conflicts found, Rv5 Fodnes (207K tokens)'],
+    [`${mp.found} / ${mp.total}`, 'planted conflicts found, E6 Megården (1.5M tokens)'],
+    [`${Math.round(((g.exact||0)+(g.close||0)+(g.moved||0))/n*100)}%`, `of ${n} quotes are real text; ${Math.round(((g.exact||0)+(g.close||0))/n*100)}% on the cited page`],
+  ].map(([b,s]) => `<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const groups = [...new Set(D.views.map(v => v.group))];
+  const count = v => v.kind==='planted' ? `${v.recall.found}/${v.recall.total}` : v.kind==='offer' ? '3 runs' : v.items.length;
+  $('nav').innerHTML = groups.map(gr => `<h3>${esc(gr)}</h3>` + D.views.filter(v => v.group===gr).map(v => `<a href="#${esc(v.id)}" data-v="${esc(v.id)}">${esc(v.title)} <small>${esc(count(v))}</small></a>`).join('')).join('');
+  setH();
+  route();
+}
+function route(){ const h = location.hash.slice(1); if (!h.startsWith('item-')) show(D.views.some(v=>v.id===h) ? h : 'fodnes-conflicts'); }
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (c) { open(+c.dataset.c); return; }
+  const j = e.target.closest('[data-jump]'); if (j) { e.preventDefault(); const el = $('item-' + j.dataset.jump); if (el) { el.scrollIntoView({block:'start'}); el.style.background='var(--hl)'; setTimeout(()=>el.style.background='',900); } }
+});
+$('close').addEventListener('click', () => $('viewer').classList.remove('open'));
+addEventListener('hashchange', route);
+fetch('data.json?v=' + Date.now()).then(r => r.json()).then(d => { D = d; boot(); }).catch(err => { $('main').innerHTML = `<p class="empty">Could not load data.json (${esc(err.message)}). Serve this folder over http.</p>`; });
+}
+</script>
+</body>
+</html>
