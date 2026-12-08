@@ -168,11 +168,15 @@ function open(id, scroll){
 function boot(){
   const t = D.totals, g = t.grades, n = Object.values(g).reduce((a,b)=>a+b,0);
   const fp = D.views.find(v => v.id==='fodnes-planted').recall, mp = D.views.find(v => v.id==='megarden-planted').recall;
-  $('lede').textContent = `SubQ Savant read real Statens vegvesen tenders whole. It found ${fp.found} of ${fp.total} planted conflicts in a 200K-token package but ${mp.found} of ${mp.total} at 1.5M tokens, and it only gave the complaints board's reasons for rejecting an offer when asked narrowly. Every citation below is checked against the page.`;
+  const rp = D.repeats || {}, list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : String(a[0]);
+  $('lede').textContent = rp.exhaustive
+    ? `SubQ Savant read real Statens vegvesen tenders whole. It found ${fp.found} of ${fp.total} planted conflicts in a 200K-token package. At 1.5M tokens three identical runs found ${list(rp.plain)}; with one sentence asking for every inconsistency, ${list(rp.exhaustive)}. It only gave the complaints board's reasons for rejecting an offer when asked narrowly. Every citation below is checked against the page.`
+    : `SubQ Savant read real Statens vegvesen tenders whole. It found ${fp.found} of ${fp.total} planted conflicts in a 200K-token package but ${mp.found} of ${mp.total} at 1.5M tokens, and it only gave the complaints board's reasons for rejecting an offer when asked narrowly. Every citation below is checked against the page.`;
   $('figs').innerHTML = [
-    [`$${t.cost.toFixed(2)}`, `all ${t.calls} runs, ${(t.in/1e6).toFixed(1)}M tokens read`],
+    [`$${t.cost.toFixed(2)}`, `all ${t.calls} one-shot calls, ${(t.in/1e6).toFixed(1)}M tokens read`],
     [`${fp.found} / ${fp.total}`, 'planted conflicts found, Rv5 Fodnes (207K tokens)'],
-    [`${mp.found} / ${mp.total}`, 'planted conflicts found, E6 Megården (1.5M tokens)'],
+    rp.exhaustive ? [rp.exhaustive.join(', '), `of 12 found, E6 Megården (1.5M tokens), three runs with the exhaustive prompt (plain: ${rp.plain.join(', ')})`]
+                  : [`${mp.found} / ${mp.total}`, 'planted conflicts found, E6 Megården (1.5M tokens)'],
     [`${Math.round(((g.exact||0)+(g.close||0)+(g.moved||0))/n*100)}%`, `of ${n} quotes are real text; ${Math.round(((g.exact||0)+(g.close||0))/n*100)}% on the cited page`],
   ].map(([b,s]) => `<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const groups = [...new Set(D.views.map(v => v.group))];
