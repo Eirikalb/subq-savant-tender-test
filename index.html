@@ -85,8 +85,8 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 <section class="band"><div class="wrap">
   <div class="top">
     <p class="kick">Test report, 7 December 2026, updated 8 December · five public Norwegian construction tenders · SubQ Savant 1.4 (public preview)</p>
-    <h1>SubQ Savant finds every planted conflict at 200K tokens, and eight or nine of twelve at 1.5M when asked for everything</h1>
-    <p class="lede" id="lede">Read in one shot, a whole tender package costs cents. Up to a few hundred thousand tokens it is <mark>very good and very cheap</mark>: a Claude Sonnet agent matched it there at over a hundred times the cost. At 1.5 million tokens the plain question is erratic: three identical runs found 6, 2 and 0 of 12. <mark>One added sentence asking for every inconsistency</mark> gave 8, 9 and 9, for about 20 cents a run. Run as a coding agent, Savant searched like any agent and found 1; told to read everything, it found 7. Recommendation: keep testing it, and design around those limits.</p>
+    <h1>SubQ Savant finds every planted conflict at 200K tokens, and seven to nine of twelve at 1.5M when asked for everything</h1>
+    <p class="lede" id="lede">Read in one shot, a whole tender package costs cents. Up to a few hundred thousand tokens it is <mark>very good and very cheap</mark>: a Claude Sonnet agent matched it there at over a hundred times the cost. At 1.5 million tokens the plain question is erratic: three identical runs found 6, 1 and 0 of 12. <mark>One added sentence asking for every inconsistency</mark> gave 7, 9 and 9, for about 20 cents a run. Run as a coding agent, Savant searched like any agent and found none; told to read everything, it found 7. Recommendation: keep testing it, and design around those limits.</p>
   </div>
   <div class="hero">
     <div>
@@ -94,7 +94,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
         <source src="video.mp4" type="video/mp4">
         <track kind="captions" src="video.vtt" srclang="en" label="English">
       </video></div>
-      <p class="cap" id="vcap">The briefing, narrated, with captions. It was made on 7 December, before the runs added on 8 December: its 6 of 12 at 1.5M is the first plain run. Pick a chapter to jump to it.</p>
+      <p class="cap" id="vcap">The briefing, narrated, with captions. It was made on 7 December, before the runs added on 8 December: its 6 of 12 at 1.5M is the first plain run. Its scores are the same under the strict count used below. Pick a chapter to jump to it.</p>
     </div>
     <aside class="side">
       <h3>Chapters</h3>
@@ -106,7 +106,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 
 <section class="band" style="background:var(--plane)"><div class="wrap">
   <h2>Planted conflicts found, of twelve</h2>
-  <p class="sub">Code changed twelve values or clauses in a copy of each package. Each model got the same documents as text and the same question: find the conflicts between documents. A plant counts as found when a cited quote lands on its page. Repeated runs get one bar each.</p>
+  <p class="sub">Code changed twelve values or clauses in a copy of each package. Each model got the same documents as text and the same question: find the conflicts between documents. A plant counts as found only when a cited quote is the planted text itself: the changed value, or the copied clause. Repeated runs get one bar each.</p>
   <div class="score" id="score"></div>
   <p class="note" id="scorenote"></p>
 </div></section>
@@ -141,7 +141,7 @@ const $ = id => document.getElementById(id);
 const CHAPTERS = [[0.0, "The short version"], [36.9, "The job"], [64.6, "Two ways to read it"], [98.4, "SubQ Savant"], [122.8, "The test bed"], [143.7, "The pipeline"], [173.0, "Measuring what it misses"], [200.5, "What Savant found"], [230.4, "Agents on the same task"], [266.7, "The offer test"], [298.2, "Recommendation"]];
 const FIGS = [
   ["12 / 12","planted conflicts found, 200K-token package"],
-  ["8, 9, 9","of 12 found at 1.5M, three runs asking for everything (plain: 6, 2, 0)"],
+  ["7, 9, 9","of 12 found at 1.5M, three runs asking for everything (plain: 6, 1, 0)"],
   ["≈ $0.20","one exhaustive one-shot read of the 1.5M package"],
   ["> 100×","what a Claude Sonnet agent cost to match it at 200K"]
 ];
@@ -152,15 +152,15 @@ const PKGS = [
     {who:"Claude Sonnet", how:"agent", found:12, t:"62 model calls re-sending 15.8M tokens, 14 minutes, about $4"},
     {who:"Claude Haiku", how:"agent", found:7, t:"39 model calls re-sending 7.1M tokens, 6 minutes, about $0.64"}]},
   {name:"E6 Megården road", size:"about 1.5M tokens, 118 documents", rows:[
-    {who:"SubQ Savant", how:"one shot, asked for everything, 3 runs", found:[8,9,9], sv:true, t:"the plain one-shot call plus one sentence: report every inconsistency, no limit on how many; 17 to 24 minutes, $0.06 to $0.20 each"},
+    {who:"SubQ Savant", how:"one shot, asked for everything, 3 runs", found:[7,9,9], sv:true, t:"the plain one-shot call plus one sentence: report every inconsistency, no limit on how many; 17 to 24 minutes, $0.06 to $0.20 each"},
     {who:"SubQ Savant", how:"agent, told to read everything", found:7, sv:true, t:"OpenCode, told the package fits its window: read all 118 documents in 145 model calls, 152M tokens (98% from the cache), 73 minutes, $1.87"},
     {who:"Claude Sonnet", how:"agent", found:6, t:"86 model calls re-sending 26.3M tokens, 11 minutes, about $4.60; all six were copied clauses, found by a script it wrote"}]}
 ];
-const SCORENOTE = "Claude agents were Claude Code subagents (Claude Sonnet 5.5 and Claude Haiku 5.5) with file tools and default settings. Savant agents ran in OpenCode 1.19.6 with its own tools and the same prompt. No agent was told anything about the plants. Tokens are summed from logs; costs are list price times those tokens, our arithmetic. The one-shot calls at 1.5M ran three times each; every other configuration ran once.";
+const SCORENOTE = "Claude agents were Claude Code subagents (Claude Sonnet 5.5 and Claude Haiku 5.5) with file tools and default settings. Savant agents ran in OpenCode 1.19.6 with its own tools and the same prompt. No agent was told anything about the plants. Tokens are summed from logs; costs are list price times those tokens, our arithmetic. The one-shot calls at 1.5M ran three times each; every other configuration ran once. Until 8 December this page counted any quote on the planted page, even one about something else; that looser count gave four 1.5M runs one more find each.";
 const RECS = [
   ["Use it as is up to a few hundred thousand tokens.","All twelve plants found at 200K tokens; 94% of quotes on the cited page."],
-  ["Past a million tokens, ask for everything and run it twice.","The plain question found 6, 2 and 0 at 1.5M; one sentence asking for every inconsistency found 8, 9 and 9. At this size it cites printed page labels, so code must find each quote's real page. Splitting by document family is the next step only if this stops scaling."],
-  ["As an agent, tell it to read everything.","Out of the box, Savant in OpenCode searched like any coding agent and found 1 of 12 at 1.5M. Told the package fits its window, it read all of it and found 7, for $1.87. The one-shot call is cheaper and better."],
+  ["Past a million tokens, ask for everything and run it twice.","The plain question found 6, 1 and 0 at 1.5M; one sentence asking for every inconsistency found 7, 9 and 9. At this size it cites printed page labels, so code must find each quote's real page. Splitting by document family is the next step only if this stops scaling."],
+  ["As an agent, tell it to read everything.","Out of the box, Savant in OpenCode searched like any coding agent and found none of the 12 at 1.5M. Told the package fits its window, it read all of it and found 7, for $1.87. The one-shot call is cheaper and better."],
   ["Ask narrow questions, run the important ones twice, check every quote in code.","One broad offer question missed the site manager the complaints board rejected; the narrow one gave the board's reasons."],
   ["Settle the data terms before real offers go in.","Savant is a public preview, and it runs in the United States."],
   ["Next: all five packages, side by side.","The same questions for Savant and for a frontier model reading in one shot, scored by the same code."]
@@ -169,11 +169,11 @@ const HOW = [
   "<b>The packages.</b> Five public tenders from Statens vegvesen and Lom kommune, 0.2 to 1.5 million tokens each. Three have published KOFA rulings, which give real answers to check against.",
   "<b>The pipeline.</b> Plain code turns every PDF, spreadsheet and Word file into text with an anchor on every page. Each question goes to Savant with the instructions and the whole package; the package sits in a message of its own, so later questions read it from the cache at a tenth of the price.",
   "<b>Checking.</b> Every finding must quote its page word for word. Plain code finds the quote on that page: 134 of 142 quotes on the small package were there, 5 were real text under the wrong page, 3 were not in the document.",
-  "<b>Measuring misses.</b> Code plants twelve contradictions per package: a shared value changed in one document, or a real clause copied elsewhere with a new number. The score is how many come back, cited on the planted page.",
+  "<b>Measuring misses.</b> Code plants twelve contradictions per package: a shared value changed in one document, or a real clause copied elsewhere with a new number. The score is how many come back: a cited quote must be the planted text itself, not just other text on the same page.",
   "<b>The offer test.</b> A test offer reuses the site manager from KOFA 2025/1014, where the board said the winning bid should have been rejected, plus a planted cap on the late-completion penalty. Broad questions caught the cap; only a narrow key-personnel question checked the site manager.",
   "<b>The agents.</b> Claude Sonnet and Claude Haiku got the same text files, the same question and the same scoring, and could read, search and run shell tools as they liked. An agent re-sends its whole conversation on every call, so reading the 200K-token package took Sonnet 62 calls and 15.8 million tokens. At 1.5M, Sonnet's six finds were all copied clauses, caught by a script it wrote to look for copied sentences, which is close to how those plants are made; it found none of the changed values. Haiku found none at 1.5M.",
   "<b>Savant as an agent (8 December).</b> OpenCode, one of the harnesses SubQ lists, ran Savant headless with the same text files and prompt as the Claude agents, and no custom tools. Out of the box it read 78% of the small package and found all twelve for $0.15, but only about a fifth of the big one. One paragraph saying the package fits its 4-million-token window, so read every document in full, made it read all 118 documents; its context grew to 1.8 million tokens.",
-  "<b>Three tweaks to the one-shot call (8 December).</b> Each changed one thing: maximum reasoning effort (3 of 12), the question also put before the package (1), and one sentence asking for an exhaustive list (8, 9 and 9 in three runs). The plain call was repeated twice and found 2 and 0. Weak runs finish normally; they just list fewer conflicts (2 or 9 instead of 21).",
+  "<b>Three tweaks to the one-shot call (8 December).</b> Each changed one thing: maximum reasoning effort (3 of 12), the question also put before the package (1), and one sentence asking for an exhaustive list (7, 9 and 9 in three runs). The plain call was repeated twice and found 1 and 0. Weak runs finish normally; they just list fewer conflicts (2 or 9 instead of 21).",
   "<b>Reliability.</b> With three 1.5M calls in flight, SubQ closed all three streams at once; one later call returned success with an empty answer after 13 minutes. Run big calls one or two at a time and treat an empty answer as a failure. Agent calls waited out 152 rate limits in a proxy that retries.",
   "<b>Cost.</b> Six questions over the small package: $0.17 at list price, about $0.08 with the cache. One full read of the big package: about $0.15. The first day's Savant runs: about $0.90. The second day's agent runs and one-shot repeats: $6.43 logged, most of it agent runs. Time per question: ten seconds to five minutes on the small package, 10 to 24 minutes on the big one."
 ];
